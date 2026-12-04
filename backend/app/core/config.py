@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,4 +13,8 @@ class Setting(BaseSettings):
     )
 
 
-settings = Setting()
+@lru_cache
+def get_settings() -> Setting:
+    # Read on first use rather than at import, so importing the app (e.g. in
+    # tests) does not require GROQ_API_KEY.
+    return Setting()

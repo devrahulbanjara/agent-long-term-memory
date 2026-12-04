@@ -1,3 +1,7 @@
+DEFAULT_SYSTEM_PROMPT = (
+    "You are a helpful AI assistant. Answer the user in a concise manner."
+)
+
 MEMORY_EXTRACTION_PROMPT = """Extract ONE fact ABOUT THE USER worth remembering long-term.
 
 SAVE if user states:

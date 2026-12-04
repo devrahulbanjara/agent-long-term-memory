@@ -117,25 +117,57 @@ From the example above:
 
 ---
 
+## 📦 Use as a Python Package
+
+The memory logic lives in the `agent_long_term_memory` package, so other apps can use it without the FastAPI server:
+
+```python
+from agent_long_term_memory import MemoryChat, MemoryStore
+
+memory = MemoryStore(embeddings, path="memory_store")  # any LangChain Embeddings
+chat = MemoryChat(llm, memory)                         # any LangChain chat model with structured output
+
+reply = await chat.generate_response("My name is Rahul and I love table tennis")
+await chat.flush()  # wait for the extracted facts to be saved
+```
+
+Install it from this repo with `pip install "git+https://github.com/devrahulbanjara/agent-long-term-memory#subdirectory=backend"`. See [`backend/examples/quickstart.py`](backend/examples/quickstart.py) for a runnable example and [`backend/README.md`](backend/README.md) for the API.
+
+---
+
+## 🧪 Tests
+
+The tests use fake models, so they run offline and need no API key:
+
+```bash
+cd backend
+uv run pytest
+```
+
+---
+
 ## 🏗️ Project Structure
 ```
-.
-├── app/
+backend/
+├── src/agent_long_term_memory/  # The importable package
+│   ├── chat.py                  # MemoryChat: replies with recalled facts, extracts new ones
+│   ├── store.py                 # MemoryStore: FAISS vector storage
+│   ├── prompts.py               # System and extraction prompts
+│   └── schemas.py               # Memory extraction schema
+├── app/                         # FastAPI app built on the package
 │   ├── core/
-│   │   ├── config.py           # Settings & environment
-│   │   ├── dependencies.py     # Service initialization
-│   │   └── logging_config.py   # Logger setup
+│   │   ├── config.py            # Settings & environment
+│   │   ├── dependencies.py      # Service initialization
+│   │   └── logging_config.py    # Logger setup
 │   ├── routes/
-│   │   └── chat.py            # Chat API endpoint
-│   ├── schemas/
-│   │   ├── chat_schemas.py    # Request/Response models
-│   │   └── memory_schemas.py  # Memory extraction schema
-│   └── services/
-│       ├── llm_service.py     # LLM & memory extraction
-│       └── memory_service.py  # Vector storage operations
-├── main.py                    # FastAPI app entry point
-├── memory_store/              # FAISS storage (auto-created)
-└── pyproject.toml            # Dependencies
+│   │   └── chat.py              # Chat API endpoint
+│   └── schemas/
+│       └── chat_schemas.py      # Request/Response models
+├── examples/quickstart.py       # Using the package directly
+├── tests/                       # Offline tests
+├── main.py                      # FastAPI app entry point
+├── memory_store/                # FAISS storage (auto-created)
+└── pyproject.toml               # Package metadata & dependencies
 ```
 
 ---
